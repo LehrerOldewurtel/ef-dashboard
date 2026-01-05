@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard – Exekutive Funktionen (Unterrichtsmaterialien)</title>
+  <style>
+    :root { --bg:#0b0c10; --card:#12141b; --muted:#a7b0c0; --txt:#e9eef7; --line:#23283a; --chip:#1b2133; }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:linear-gradient(180deg,#0b0c10,#0b0c10 40%,#0d1020); color:var(--txt);
+    }
+    header{
+      padding:26px 18px 14px; border-bottom:1px solid var(--line);
+      position:sticky; top:0; background:rgba(11,12,16,.92); backdrop-filter: blur(10px);
+      z-index:10;
+    }
+    .wrap{ max-width:1160px; margin:0 auto; }
+    h1{ margin:0 0 6px; font-size:20px; letter-spacing:.2px; }
+    .sub{ color:var(--muted); font-size:13px; line-height:1.35; }
+    .controls{
+      display:grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; gap:10px;
+      margin-top:12px;
+    }
+    input, select{
+      width:100%; padding:10px 11px; border-radius:12px;
+      border:1px solid var(--line); background:#0f1220; color:var(--txt);
+      outline:none;
+    }
+    input::placeholder{ color:#7f8aa3; }
+    main{ padding:18px; }
+    .bar{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      margin-bottom:12px;
+    }
+    .pill{
+      padding:6px 10px; border-radius:999px; background:var(--chip);
+      border:1px solid var(--line); color:var(--muted); font-size:12px;
+    }
+    .toggle{
+      display:flex; align-items:center; gap:8px; padding:6px 10px;
+      border-radius:999px; background:#0f1220; border:1px solid var(--line);
+      color:var(--txt); font-size:12px; user-select:none;
+    }
+    .toggle input{ width:auto; }
+    .grid{
+      display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;
+    }
+    .card{
+      background:rgba(18,20,27,.9); border:1px solid var(--line); border-radius:16px;
+      padding:14px; box-shadow: 0 10px 30px rgba(0,0,0,.18);
+      display:flex; flex-direction:column; gap:10px;
+      min-height: 205px;
+    }
+    .title{ font-weight:650; font-size:14px; line-height:1.25; margin:0; }
+    .meta{ color:var(--muted); font-size:12px; display:flex; gap:8px; flex-wrap:wrap; }
+    .chips{ display:flex; gap:6px; flex-wrap:wrap; }
+    .chip{
+      font-size:11px; padding:5px 8px; border-radius:999px;
+      background:#0f1324; border:1px solid var(--line); color:#cdd6ea;
+      white-space:nowrap;
+    }
+    .qA{ border-color:#2b5cff; }
+    .qB{ border-color:#33c48a; }
+    .qC{ border-color:#f0b429; }
+    a.btn{
+      margin-top:auto; display:inline-flex; align-items:center; justify-content:center;
+      text-decoration:none; color:var(--txt);
+      border:1px solid var(--line); background:#0f1220;
+      padding:9px 10px; border-radius:12px; font-size:12px;
+    }
+    a.btn:hover{ filter:brightness(1.08); }
+    details{ border:1px dashed #2d3550; border-radius:12px; padding:10px 12px; background:#0f1220; }
+    summary{ cursor:pointer; color:#cdd6ea; font-size:12px; }
+    .note{ color:var(--muted); font-size:12px; line-height:1.45; }
+    footer{ padding:22px 18px 40px; color:var(--muted); font-size:12px; }
+    code{ background:#0f1220; padding:2px 6px; border-radius:8px; border:1px solid var(--line); }
+
+    @media (max-width: 1060px){
+      .controls{ grid-template-columns: 1fr 1fr 1fr; }
+      .grid{ grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px){
+      .controls{ grid-template-columns: 1fr; }
+      .grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Dashboard: Exekutive Funktionen – Unterrichtsmaterialien</h1>
+    <div class="sub">
+      Suche + Filter nach EF-Bereich, Alter, Typ, Qualität und Sammlung. Top-25-Modus zeigt automatisch die besten 25 (A) an.
+    </div>
+
+    <div class="controls">
+      <input id="q" placeholder="Suche (z.B. ‚Inhibition‘, ‚Grundschule‘, ‚Bewegung‘) …" />
+      <select id="ef">
+        <option value="">EF-Bereich (alle)</option>
+        <option>Arbeitsgedächtnis</option>
+        <option>Inhibition</option>
+        <option>Kognitive Flexibilität</option>
+        <option>Selbstregulation (nah)</option>
+      </select>
+      <select id="age">
+        <option value="">Alter (alle)</option>
+        <option>Kita</option>
+        <option>Grundschule</option>
+        <option>Sek I</option>
+        <option>Sek II</option>
+        <option>Lehrkräfte</option>
+        <option>Eltern</option>
+      </select>
+      <select id="type">
+        <option value="">Typ (alle)</option>
+        <option>PDF</option>
+        <option>Video</option>
+        <option>Website</option>
+        <option>PPTX</option>
+      </select>
+      <select id="collection">
+        <option value="">Sammlung (alle)</option>
+        <option>Grundlagen & Kubesch-Umfeld</option>
+        <option>Praxis Kita/Grundschule</option>
+        <option>Praxis Sek I/Sek II</option>
+        <option>Hubs & Übersichten</option>
+        <option>Videos</option>
+      </select>
+    </div>
+
+    <div class="bar" style="margin-top:10px;">
+      <select id="quality" style="max-width:240px;">
+        <option value="">Qualität (A/B/C)</option>
+        <option>A</option>
+        <option>B</option>
+        <option>C</option>
+      </select>
+
+      <label class="toggle">
+        <input id="top25" type="checkbox" />
+        Top-25-Modus (A)
+      </label>
+
+      <span class="pill" id="countPill">…</span>
+      <span class="pill" id="stampPill">…</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+
+  <div style="margin-top:16px;">
+    <details>
+      <summary>Mini-Anleitung: „Von überall abrufbar“</summary>
+      <div class="note" style="margin-top:10px;">
+        <b>Stabil:</b> GitHub Pages (index.html hochladen → feste URL).<br>
+        <b>Google Drive:</b> öffentlich teilen geht, aber HTML wird oft nur als Vorschau/Download angezeigt (kein verlässliches Webhosting).  [oai_citation:4‡Workspace Updates Blog](https://workspaceupdates.googleblog.com/2015/08/deprecating-web-hosting-support-in.html?utm_source=chatgpt.com)
+      </div>
+    </details>
+  </div>
+</main>
+
+<footer class="wrap">
+  Tipp: Neue Einträge ergänzt du im <code>MATERIAL</code>-Array. Felder: <code>quality</code>, <code>collection</code>, <code>lastChecked</code>.
+</footer>
+
+<script>
+  const MATERIAL = [
+    {
+      title: "Übungssammlung Exekutive Funktionen – Praxisanleitung",
+      org: "fit4future / Cleven Stiftung",
+      url: "https://www.fit-4-future.ch/files/fit4future/files/uebungssammlung-exekutive-funktionen_de.pdf",
+      type: "PDF",
+      quality: "A",
+      collection: "Praxis Kita/Grundschule",
+      ages: ["Grundschule", "Lehrkräfte"],
+      ef: ["Arbeitsgedächtnis","Inhibition","Kognitive Flexibilität"],
+      focus: ["Bewegung","Übungen","Planung","Checkliste"],
+      lastChecked: "2026-01-05",
+      note: "Viele Übungen + Jahresplanung + Checkliste, stark praxisorientiert."
+    },
+    {
+      title: "Exekutive Funktionen – Kleine Spiele (Klasse 3–4)",
+      org: "Schulsport NRW",
+      url: "https://www.schulsport-nrw.de/fileadmin/user_upload/1_-_B1_-_IB1_Exekutive_Funktionen_-_Kleine_Spiele.pdf",
+      type: "PDF",
+      quality: "A",
+      collection: "Praxis Kita/Grundschule",
+      ages: ["Grundschule", "Lehrkräfte"],
+      ef: ["Arbeitsgedächtnis","Inhibition","Kognitive Flexibilität"],
+      focus: ["Bewegung","Spiele","Stundenverlauf"],
+      lastChecked: "2026-01-05",
+      note: "Fertige Spielideen inkl. Material/Organisation."
+    },
+    {
+      title: "Der verrückte Polizist – Förderung exekutiver Funktionen (ab Klasse 2)",
+      org: "Bezirksregierung Arnsberg (NRW)",
+      url: "https://www.bra.nrw.de/system/files/media/document/file/2_b1_ib1_exekutive_funktionen_polizistenspiel.pdf",
+      type: "PDF",
+      quality: "A",
+      collection: "Praxis Kita/Grundschule",
+      ages: ["Grundschule", "Lehrkräfte"],
+      ef: ["Inhibition","Kognitive Flexibilität","Arbeitsgedächtnis"],
+      focus: ["Bewegung","Spiel","Verlaufsplanung"],
+      lastChecked: "2026-01-05",
+      note: "Sehr konkret, mit Reflexion/Achtsamkeitsidee."
+    },
+    {
+      title: "Der Sport macht’s! – Bewegung, Gehirn & exekutive Funktionen",
+      org: "Schulsport NRW / Dr. Sabine Kubesch",
+      url: "https://www.schulsport-nrw.de/fileadmin/user_upload/Der-Sport-machts-Dr-Kubesch.pdf",
+      type: "PDF",
+      quality: "A",
+      collection: "Grundlagen & Kubesch-Umfeld",
+      ages: ["Lehrkräfte"],
+      ef: ["Arbeitsgedächtnis","Inhibition","Kognitive Flexibilität"],
+      focus: ["Theorie","Argumentationshilfe","Sport"],
+      lastChecked: "2026-01-05",
+      note: "Starke Hintergrundbasis für schulische Begründung."
+    },
+    {
+      title: "Handout: Exekutive Funktionen, Selbstregulation und Willensstärke",
+      org: "Institut/Verlag Bildung plus (Kubesch)",
+      url: "https://storage.e.jimdo.com/file/619b8e2d-ace8-4bb1-ba2e-ff24d5306232/Handout_Sabine%20Kubesch_INSTITUT%20BILDUNG%20plus.pdf",
+      type: "PDF",
+      quality: "A",
+      collection: "Grundlagen & Kubesch-Umfeld",
+      ages: ["Lehrkräfte"],
+      ef: ["Selbstregulation (nah)","Arbeitsgedächtnis","Inhibition","Kognitive Flexibilität"],
+      focus: ["Grundlagen","Literatur","Links"],
+      lastChecked: "2026-01-05",
+      note: "Kompakter Überblick + Quellen zum Weiterarbeiten."
+    },
+    {
+      title: "ZNL: Exekutive Funktionen – Überblick",
+      org: "ZNL Ulm",
+      url: "https://wp.znl-ulm.de/exekutive-funktionen/",
+      type: "Website",
+      quality: "A",
+      collection: "Hubs & Übersichten",
+      ages: ["Lehrkräfte","Eltern"],
+      ef: ["Arbeitsgedächtnis","Inhibition","Kognitive Flexibilität","Selbstregulation (nah)"],
+      focus: ["Definition","Einordnung"],
+      lastChecked: "2026-01-05",
+      note: "Seriöse Kurzdefinitionen, gut zum Verlinken."
+    },
+    {
+      title: "Broschüre: Exekutive Funktionen – Basis für erfolgreiches Lernen",
+      org: "ZNL / Fex-Kontext",
+      url: "https://www.guggisberg-be.ch/wp-content/uploads/2022/12/2_fex_broschuere.pdf",
+      type: "PDF",
+      quality: "A",
+      collection: "Grundlagen & Kubesch-Umfeld",
+      ages: ["Lehrkräfte","Eltern"],
+      ef: ["Arbeitsgedächtnis","Inhibition","Kognitive Flexibilität"],
+      focus: ["Grundlagen","Praxisnah"],
+      lastChecked: "2026-01-05",
+      note: "Klassiker als Einstieg, gut auch für Elternarbeit."
+    },
+    {
+      title: "Selbstregulation im Unterricht fördern – Hub",
+      org: "Deutscher Bildungsserver",
+      url: "https://www.bildungsserver.de/schule/selbstregulation-beim-lernen-12865-de.html",
+      type: "Website",
+      quality: "A",
+      collection: "Hubs & Übersichten",
+      ages: ["Lehrkräfte"],
+      ef: ["Selbstregulation (nah)"],
+      focus: ["Methoden","Literatur","Unterricht"],
+      lastChecked: "2026-01-05",
+      note: "Guter Startpunkt für weitere seriöse Materialien."
+    },
+    {
+      title: "YouTube: Exekutive Funktionen spielerisch üben (Interview)",
+      org: "YouTube",
+      url: "https://www.youtube.com/watch?v=kqKZr4huPF4",
+      type: "Video",
+      quality: "B",
+      collection: "Videos",
+      ages: ["Lehrkräfte","Eltern"],
+      ef: ["Arbeitsgedächtnis","Inhibition","Kognitive Flexibilität"],
+      focus: ["Erklärvideo"],
+      lastChecked: "2026-01-05",
+      note: "Gut zum Einstieg/Teambesprechung."
+    }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const grid = $("grid");
+  const q = $("q"), ef = $("ef"), age = $("age"), type = $("type"), collection = $("collection");
+  const quality = $("quality"), top25 = $("top25");
+  const countPill = $("countPill"), stampPill = $("stampPill");
+
+  function uniq(arr){ return [...new Set(arr)]; }
+
+  function matches(item){
+    const text = (q.value || "").trim().toLowerCase();
+    const efv = ef.value;
+    const agev = age.value;
+    const typev = type.value;
+    const colv = collection.value;
+    const qv = quality.value;
+
+    const topMode = top25.checked;
+
+    // Top-25 Modus: nur Quality A
+    if (topMode && item.quality !== "A") return false;
+    if (!topMode && qv && item.quality !== qv) return false;
+
+    if (efv && !(item.ef||[]).includes(efv)) return false;
+    if (agev && !(item.ages||[]).includes(agev)) return false;
+    if (typev && item.type !== typev) return false;
+    if (colv && item.collection !== colv) return false;
+
+    if (text){
+      const hay = [
+        item.title, item.org, item.type, item.quality, item.collection,
+        ...(item.ef||[]), ...(item.ages||[]), ...(item.focus||[]), (item.note||"")
+      ].join(" ").toLowerCase();
+      if (!hay.includes(text)) return false;
+    }
+    return true;
+  }
+
+  function qualityClass(q){
+    if(q==="A") return "qA";
+    if(q==="B") return "qB";
+    return "qC";
+  }
+
+  function sortItems(a,b){
+    // Qualität A vor B vor C, dann Titel
+    const rank = {A:0,B:1,C:2};
+    const ra = rank[a.quality] ?? 9, rb = rank[b.quality] ?? 9;
+    if(ra !== rb) return ra - rb;
+    return (a.title||"").localeCompare(b.title||"", "de");
+  }
+
+  function render(){
+    let filtered = MATERIAL.filter(matches).sort(sortItems);
+
+    // Top-25: harte Begrenzung
+    if(top25.checked) filtered = filtered.slice(0, 25);
+
+    countPill.innerHTML = `Treffer: <b>${filtered.length}</b> / ${MATERIAL.length}`;
+    stampPill.textContent = "Stand: " + new Date().toLocaleString("de-DE");
+
+    grid.innerHTML = filtered.map(item => {
+      const chips = [
+        `<span class="chip ${qualityClass(item.quality)}">Qualität ${item.quality}</span>`,
+        `<span class="chip">${item.collection}</span>`,
+        `<span class="chip">${item.type}</span>`,
+        ...((item.ef||[]).map(x => `<span class="chip">${x}</span>`)),
+        ...((item.ages||[]).map(x => `<span class="chip">${x}</span>`)),
+        ...((item.focus||[]).slice(0,4).map(x => `<span class="chip">${x}</span>`))
+      ].join("");
+
+      const last = item.lastChecked ? ` • zuletzt geprüft: ${item.lastChecked}` : "";
+
+      return `
+        <div class="card">
+          <div>
+            <p class="title">${item.title}</p>
+            <div class="meta">
+              <span>${item.org}</span>
+              <span>•</span>
+              <span>${item.collection}</span>
+              <span>•</span>
+              <span>Typ: ${item.type}</span>
+              <span>•</span>
+              <span>Qualität: ${item.quality}${last}</span>
+            </div>
+          </div>
+          <div class="chips">${chips}</div>
+          <div class="note">${item.note || ""}</div>
+          <a class="btn" href="${item.url}" target="_blank" rel="noopener">Öffnen</a>
+        </div>
+      `;
+    }).join("");
+
+    if(filtered.length === 0){
+      grid.innerHTML = `<div class="card"><p class="title">Keine Treffer</p><div class="note">Filter lockern oder Suchbegriff ändern.</div></div>`;
+    }
+  }
+
+  [q, ef, age, type, collection, quality, top25].forEach(el => el.addEventListener("input", render));
+  render();
+</script>
+</body>
+</html>
